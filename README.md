@@ -1,45 +1,31 @@
-# SalesForecasting-ML
-Sales forecasting project using Python and machine learning in Google Colab. Built a model to predict future sales using enriched features and evaluated performance with SMAPE.
-# 📊 Sales Forecasting ML Project
+# Sales Forecasting
 
-A machine learning project built in **Google Colab** to forecast product sales using enriched data features. This project uses **Upgini** for automated feature enrichment and **CatBoost** for model training. Forecast accuracy is evaluated using **SMAPE** for real-world performance insight.
+Forecasts sales for each store and item, and measures how much external data improves the forecast.
 
----
+**Built with:** Python, pandas, CatBoost, Upgini, Google Colab
 
-## 📚 Overview
+## Approach
 
-This project aims to predict future product sales using a combination of enriched features and advanced machine learning techniques. Instead of manually crafting all features, it leverages **Upgini** to automatically enhance the dataset with external data, then uses **CatBoost** to build an efficient regression model.
+1. Sampled 19,000 rows of store-item sales, starting in 2013.
+2. Split by time: trained on data before 2017 and tested on 2017, so the model never sees the future.
+3. Used Upgini to add external features matched by date, such as financial market indicators.
+4. Compared CatBoost with and without those features.
 
----
+## Results
 
-## 🧰 Technologies & Libraries
+Mean absolute percentage error (MAPE, lower is better):
 
-- 🐍 **Python**
-- ☁️ **Google Colab**
-- 🧠 **CatBoost** – Gradient boosting on decision trees
-- 🔍 **Upgini** – Automated feature enrichment
-- 📈 **SMAPE** – Symmetric Mean Absolute Percentage Error for evaluation
+| Data | Baseline | With external features | Improvement |
+|---|---|---|---|
+| Training (cross-validation) | 28.8% | 22.5% | 21.8% |
+| **2017 test period** | 24.7% | **20.4%** | **17.3%** |
 
----
+## Known issue
 
-## 🔄 Workflow Steps
+The last cell of the notebook reports a SMAPE of 1.3%. **That number isn't valid.** The enriched table used in that cell still contains the `target` column, so the model was given the answer. The MAPE results above come from a separate step that takes the target separately.
 
-1. 📥 Load the original dataset (5 years of sales data)
-2. 🔍 Enrich features automatically using **Upgini**
-3. 🧪 Split time-series data for training and testing
-4. 🧠 Train regression model using **CatBoost**
-5. 📊 Evaluate performance using **SMAPE**
+To fix it, drop `target` from both enriched tables before fitting and predicting.
 
----
+## Run it
 
-## 🔎 Sample Code Snippet
-
-```python
-# Train model on enriched training data
-model.fit(enriched_train_features, sampled_train_target)
-
-# Predict on enriched test set
-enriched_preds = model.predict(enriched_test_features)
-
-# Evaluate using SMAPE
-eval_metric(sampled_test_target.values, enriched_preds, "SMAPE")
+Open `Saleforecasting.ipynb` in Google Colab and run the cells in order. It downloads the data itself. Upgini's free trial limits how many rows can be enriched.
